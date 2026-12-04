@@ -43,7 +43,13 @@ The Pages site and API Worker are separate deployments. Containers are needed be
 
 ## Deploy the UI to Cloudflare Pages
 
-Create a static Pages project using the `pages/` directory as the site root (no build command; output directory is the same directory). Direct Upload or Git integration both work. The Pages site only serves static files; it does not receive database credentials unless the user submits an operation.
+Connect the repository to a Cloudflare Pages project and use these build settings:
+
+- Root directory: `/` (repository root)
+- Build command: `npm run build`
+- Build output directory: `dist`
+
+The build copies the static site from `pages/` into `dist/`; it does not install runtime dependencies. Direct Upload or Git integration also work when you upload the contents of `pages/` directly. The Pages site only serves static files; it does not receive database credentials unless the user submits an operation.
 
 If you change the Pages domain, update `ALLOWED_ORIGIN` in `api/wrangler.jsonc` and redeploy the API.
 
