@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Neon Vault — Sao lưu PostgreSQL</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Neon Vault trang chủ"><span class="brand-mark">N</span><span>NEON <b>VAULT</b></span></a>
+    <div class="top-status"><span class="status-dot"></span><span>BẢO MẬT ĐẦU CUỐI</span></div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="eyebrow"><span class="eyebrow-line"></span>POSTGRESQL BACKUP STUDIO</div>
+      <h1>Dữ liệu của bạn.<br><em>Luôn có đường lui.</em></h1>
+      <p class="hero-copy">Sao lưu và phục hồi PostgreSQL trên Neon với kiểm tra archive, checksum SHA-256 và xác nhận trước khi ghi đè.</p>
+      <div class="hero-points"><span><i>✓</i> Định dạng pg_dump chuẩn</span><span><i>✓</i> Theo dõi tiến độ trực tiếp</span><span><i>✓</i> Không lưu mật khẩu trên trình duyệt</span></div>
+    </section>
+
+    <section class="connection card">
+      <div class="section-head"><div><span class="step">01</span><div><h2>Kết nối dịch vụ</h2><p>Thông tin phiên chỉ giữ trong tab hiện tại.</p></div></div><span class="secure-badge">TLS <b>●</b></span></div>
+      <div class="grid connection-grid">
+        <label>Địa chỉ API của công cụ
+          <input id="apiUrl" type="url" placeholder="https://backup-api.example.workers.dev" autocomplete="url">
+        </label>
+        <label>Mã truy cập API
+          <div class="secret-field"><input id="apiToken" type="password" placeholder="Dán API token Cloudflare" autocomplete="off"><button id="showToken" type="button" class="eye" aria-label="Hiện hoặc ẩn token">◉</button></div>
+        </label>
+      </div>
+      <div class="connection-actions"><button id="connectBtn" class="button button-dark" type="button">Kiểm tra kết nối <span>→</span></button><span id="connectionState" class="inline-state">Chưa kết nối</span></div>
+    </section>
+
+    <section class="work-grid">
+      <article class="operation-card backup-card">
+        <div class="operation-icon backup-icon">↓</div><div class="operation-kicker">TẠO BẢN SAO</div><h2>Sao lưu database</h2>
+        <p>Tạo archive PostgreSQL đầy đủ gồm schema, dữ liệu, hàm, trigger, index và constraint.</p>
+        <label class="field-label">Connection string nguồn
+          <input id="backupUrl" type="password" spellcheck="false" autocomplete="off" placeholder="postgresql://user:password@host/db?sslmode=require">
+        </label>
+        <div class="field-hint">Chỉ gửi qua HTTPS đến API riêng của bạn. Không ghi vào log ứng dụng.</div>
+        <button id="backupBtn" class="button button-primary" type="button" disabled>Tạo file backup <span>→</span></button>
+      </article>
+
+      <article class="operation-card restore-card">
+        <div class="operation-icon restore-icon">↥</div><div class="operation-kicker">KHÔI PHỤC</div><h2>Phục hồi bản sao</h2>
+        <p>Nạp archive đã tạo bằng pg_dump. File được gửi theo từng phần để hỗ trợ bản sao lớn.</p>
+        <label class="field-label">Chọn file backup <input id="backupFile" type="file" accept=".dump,.backup,.sql,application/octet-stream"></label>
+        <label class="field-label">Connection string đích
+          <input id="restoreUrl" type="password" spellcheck="false" autocomplete="off" placeholder="postgresql://user:password@host/db?sslmode=require">
+        </label>
+        <label class="check-row"><input id="replaceObjects" type="checkbox"><span><b>Thay thế đối tượng trùng tên</b><small>pg_restore sẽ xóa rồi tạo lại những đối tượng có trong archive. Tạo backup an toàn của database đích trước khi nạp.</small></span></label>
+        <label id="confirmWrap" class="field-label hidden">Gõ tên database để xác nhận thay thế<input id="confirmDb" type="text" placeholder="Tên database từ connection string" autocomplete="off"></label>
+        <button id="restoreBtn" class="button button-warning" type="button" disabled>Phục hồi file <span>→</span></button>
+      </article>
+    </section>
+
+    <section id="activity" class="activity card hidden" aria-live="polite">
+      <div class="activity-head"><div><span class="step">02</span><div><h2 id="activityTitle">Đang xử lý</h2><p id="activityMessage">Chuẩn bị công việc…</p></div></div><span id="jobBadge" class="job-badge">ĐANG CHẠY</span></div>
+      <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+      <div class="progress-meta"><span id="progressLabel">Khởi tạo</span><span id="progressPct">0%</span></div>
+      <div id="jobError" class="error-box hidden"></div>
+      <div id="artifact" class="artifact hidden"><div class="artifact-icon">✓</div><div class="artifact-copy"><b id="artifactTitle">Hoàn tất</b><span id="artifactMeta"></span></div><div id="artifactActions" class="artifact-actions"></div></div>
+      <details class="log-details"><summary>Chi tiết tiến trình</summary><pre id="jobLog"></pre></details>
+    </section>
+
+    <section class="safety-note"><span class="note-icon">i</span><p><b>Phạm vi sao lưu:</b> công cụ sao lưu một database PostgreSQL theo connection string. Các cấu hình Neon ở cấp project, branch, role toàn cục, object storage và lịch sử point-in-time không nằm trong pg_dump. Artifact tạm nằm trên container; hãy tải backup về ngay sau khi hoàn tất. Hãy thử phục hồi trên database riêng trước khi dùng cho production.</p></section>
+  </main>
+  <footer><span>NEON VAULT <b>•</b> POSTGRESQL TOOLKIT</span><span>Credentials chỉ tồn tại trong phiên trình duyệt</span></footer>
+  <script src="./app.js" defer></script>
+</body>
+</html>
